@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" />
+<title>Modo Marcus</title>
+<meta name="theme-color" content="#0a0a0a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Modo Marcus" />
+<meta name="mobile-web-app-capable" content="yes" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icons/icon-180.png" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0a;
+  --bg-elev:#141414;
+  --card:#171717;
+  --card-2:#1e1e1e;
+  --line:#2a2a2a;
+  --line-soft:#1f1f1f;
+  --orange:#ff5a1f;
+  --orange-dim:#ff5a1f26;
+  --orange-glow:#ff5a1f4d;
+  --bone:#f5f3ee;
+  --text:#f0eee8;
+  --text-dim:#8a8a86;
+  --text-faint:#5a5a57;
+  --green:#5fd17a;
+  --red:#ff4d4d;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --display:'Bebas Neue', sans-serif;
+  --body:'Inter', -apple-system, sans-serif;
+  --mono:'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--body);overscroll-behavior-y:none;}
+body{
+  width:100%;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer;}
+input,textarea{font-family:inherit;color:inherit;}
+::selection{background:var(--orange-dim);}
+
+#app{
+  max-width:520px;
+  margin:0 auto;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+
+.screen{
+  flex:1;
+  padding:calc(var(--safe-top) + 18px) 18px calc(86px + var(--safe-bottom)) 18px;
+  display:none;
+  animation:fadeUp .35s ease both;
+}
+.screen.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  margin-bottom:22px;
+}
+.topbar .greet{font-size:13px;color:var(--text-dim);letter-spacing:.02em;}
+.topbar .brand{font-family:var(--display);font-size:22px;letter-spacing:.04em;color:var(--text);}
+.topbar .brand span{color:var(--orange);}
+
+/* ---------- Ring / Hero ---------- */
+.hero{
+  background:linear-gradient(165deg,var(--card) 0%, #121212 100%);
+  border:1px solid var(--line-soft);
+  border-radius:22px;
+  padding:22px 18px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  position:relative;
+  overflow:hidden;
+}
+.hero::before{
+  content:'';
+  position:absolute;
+  top:-60px; right:-60px;
+  width:160px;height:160px;
+  background:radial-gradient(circle, var(--orange-glow), transparent 70%);
+  pointer-events:none;
+}
+.ring-wrap{position:relative;width:118px;height:118px;flex-shrink:0;}
+.ring-wrap svg{transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:var(--line);stroke-width:9;}
+.ring-fg{fill:none;stroke:var(--orange);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);}
+.ring-center{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.ring-pct{font-family:var(--display);font-size:26px;color:var(--text);line-height:1;}
+.ring-label{font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-top:2px;}
+
+.hero-stats{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0;}
+.hero-row{display:flex;justify-content:space-between;align-items:baseline;}
+.hero-row .k{font-size:12px;color:var(--text-dim);}
+.hero-row .v{font-family:var(--mono);font-size:15px;font-weight:600;color:var(--text);}
+.hero-row .v.goal{color:var(--orange);}
+
+.streak-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--orange-dim);
+  border:1px solid #ff5a1f3d;
+  border-radius:100px;
+  padding:5px 12px 5px 8px;
+  margin-top:4px;
+  align-self:flex-start;
+}
+.streak-pill .fire{font-size:14px;}
+.streak-pill .n{font-family:var(--display);font-size:15px;color:var(--orange);}
+.streak-pill .lbl{font-size:10px;color:#ffb38f;text-transform:uppercase;letter-spacing:.06em;}
+
+/* ---------- Quote ---------- */
+.quote-card{
+  margin-top:14px;
+  padding:16px 18px;
+  border-left:3px solid var(--orange);
+  background:var(--card);
+  border-radius:0 14px 14px 0;
+}
+.quote-text{font-size:14.5px;line-height:1.5;color:var(--text);font-style:normal;}
+.quote-text::before{content:'"';color:var(--orange);}
+.quote-text::after{content:'"';color:var(--orange);}
+
+/* ---------- Section heading ---------- */
+.sec-head{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin:28px 0 12px 0;
+}
+.sec-title{font-family:var(--display);font-size:18px;letter-spacing:.02em;color:var(--text);}
+.sec-sub{font-size:11.5px;color:var(--text-faint);}
+
+/* ---------- Marcus picker ---------- */
+.marcus-prompt{
+  font-family:var(--display);
+  font-size:21px;
+  letter-spacing:.01em;
+  margin:30px 0 14px 0;
+  line-height:1.15;
+}
+.marcus-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.marcus-btn{
+  background:var(--card);
+  border:1px solid var(--line-soft);
+  border-radius:16px;
+  padding:16px 14px;
+  text-align:left;
+  display:flex;flex-direction:column;gap:8px;
+  transition:transform .15s ease, border-color .15s ease, background .15s ease;
+  min-height:92px;
+  justify-content:space-between;
+}
+.marcus-btn:active{transform:scale(.96);background:var(--card-2);}
+.marcus-btn.selected{border-color:var(--orange);background:linear-gradient(160deg,#1e1510,#171717);}
+.marcus-btn .icon{font-size:20px;}
+.marcus-btn .label{font-size:13px;font-weight:600;color:var(--text);line-height:1.25;}
+
+/* ---------- Habit list ---------- */
+.habit-list{display:flex;flex-direction:column;gap:9px;}
+.habit{
+  display:flex;align-items:center;gap:13px;
+  background:var(--card);
+  border:1px solid var(--line-soft);
+  border-radius:14px;
+  padding:13px 14px;
+  transition:border-color .2s, background .2s;
+}
+.habit.done{border-color:#ff5a1f40;background:linear-gradient(135deg,#1a140f,#171717);}
+.habit .box{
+  width:24px;height:24px;border-radius:8px;
+  border:2px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  transition:all .2s;
+}
+.habit.done .box{background:var(--orange);border-color:var(--orange);}
+.habit .box svg{width:13px;height:13px;opacity:0;transition:opacity .15s;}
+.habit.done .box svg{opacity:1;}
+.habit .txt{flex:1;font-size:14px;color:var(--text);}
+.habit.done .txt{color:var(--text-dim);}
+.habit .pts{font-family:var(--mono);font-size:11px;color:var(--text-faint);}
+.habit.done .pts{color:var(--orange);}
+
+/* ---------- XP bar ---------- */
+.xp-card{
+  background:var(--card);
+  border:1px solid var(--line-soft);
+  border-radius:16px;
+  padding:16px 18px;
+  margin-top:16px;
+}
+.xp-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px;}
+.xp-level{font-family:var(--display);font-size:16px;color:var(--orange);}
+.xp-num{font-family:var(--mono);font-size:11px;color:var(--text-dim);}
+.xp-track{height:8px;background:var(--line-soft);border-radius:100px;overflow:hidden;}
+.xp-fill{height:100%;background:linear-gradient(90deg,#ff5a1f,#ff8a4f);border-radius:100px;transition:width .6s cubic-bezier(.4,0,.2,1);}
+
+/* ---------- Generic cards / stat grid ---------- */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.stat-card{
+  background:var(--card);
+  border:1px solid var(--line-soft);
+  border-radius:14px;
+  padding:14px;
+}
+.stat-card .num{font-family:var(--display);font-size:24px;color:var(--text);}
+.stat-card .lbl{font-size:11px;color:var(--text-dim);margin-top:2px;}
+.stat-card.accent .num{color:var(--orange);}
+
+/* ---------- Achievements ---------- */
+.ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ach{
+  background:var(--card);border:1px solid var(--line-soft);border-radius:14px;
+  padding:14px;display:flex;flex-direction:column;gap:8px;opacity:.45;
+}
+.ach.unlocked{opacity:1;border-color:#ff5a1f40;}
+.ach .ico{font-size:22px;}
+.ach .name{font-size:12.5px;font-weight:600;}
+.ach .desc{font-size:10.5px;color:var(--text-dim);line-height:1.3;}
+.ach .bar{height:5px;background:var(--line-soft);border-radius:100px;overflow:hidden;margin-top:2px;}
+.ach .bar i{display:block;height:100%;background:var(--orange);}
+
+/* ---------- Forms ---------- */
+.form-card{
+  background:var(--card);border:1px solid var(--line-soft);border-radius:16px;
+  padding:18px;margin-top:14px;
+}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:11.5px;color:var(--text-dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em;}
+.field input,.field select,.field textarea{
+  width:100%;
+  background:var(--bg-elev);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:11px 13px;
+  font-size:15px;
+  color:var(--text);
+}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--orange);}
+.field-row{display:flex;gap:10px;}
+.field-row .field{flex:1;}
+.btn-primary{
+  width:100%;
+  background:var(--orange);
+  color:#150900;
+  font-weight:700;
+  font-size:14.5px;
+  padding:14px;
+  border-radius:12px;
+  text-align:center;
+  margin-top:4px;
+  transition:transform .15s, opacity .15s;
+}
+.btn-primary:active{transform:scale(.97);opacity:.9;}
+.btn-secondary{
+  width:100%;
+  background:transparent;
+  border:1px solid var(--line);
+  color:var(--text-dim);
+  font-weight:600;
+  font-size:13.5px;
+  padding:12px;
+  border-radius:12px;
+  text-align:center;
+  margin-top:8px;
+}
+
+/* ---------- Log entries ---------- */
+.log-entry{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:13px 0;
+  border-bottom:1px solid var(--line-soft);
+}
+.log-entry:last-child{border-bottom:none;}
+.log-entry .date{font-size:11px;color:var(--text-faint);}
+.log-entry .main{font-size:14px;font-weight:600;margin-top:2px;}
+.log-entry .sub{font-size:11.5px;color:var(--text-dim);margin-top:1px;}
+.log-entry .delta{font-family:var(--mono);font-size:13px;font-weight:600;}
+.log-entry .delta.down{color:var(--green);}
+.log-entry .delta.up{color:var(--red);}
+
+/* ---------- Photo grid ---------- */
+.photo-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;}
+.photo-cell{
+  aspect-ratio:3/4;
+  background:var(--card);
+  border:1px solid var(--line-soft);
+  border-radius:12px;
+  overflow:hidden;
+  position:relative;
+}
+.photo-cell img{width:100%;height:100%;object-fit:cover;}
+.photo-cell .date-tag{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(transparent,rgba(0,0,0,.85));
+  font-size:9px;color:var(--bone);padding:14px 6px 5px;text-align:center;
+}
+.photo-add{
+  aspect-ratio:3/4;border:1.5px dashed var(--line);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--text-faint);
+}
+
+/* ---------- Goal screen ---------- */
+.goal-photo-wrap{
+  width:100%;aspect-ratio:4/5;border-radius:20px;overflow:hidden;
+  background:var(--card);border:1px solid var(--line-soft);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.goal-photo-wrap img{width:100%;height:100%;object-fit:cover;}
+.goal-photo-wrap .placeholder{color:var(--text-faint);font-size:13px;text-align:center;padding:20px;}
+.goal-list{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+.goal-item{
+  display:flex;gap:10px;align-items:flex-start;
+  background:var(--card);border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;
+}
+.goal-item .dot{width:6px;height:6px;border-radius:50%;background:var(--orange);margin-top:6px;flex-shrink:0;}
+.goal-item .t{font-size:13.5px;line-height:1.4;}
+
+.affirm-card{
+  background:linear-gradient(160deg,#1c1410,#161616);
+  border:1px solid #ff5a1f30;
+  border-radius:16px;padding:18px;margin-top:10px;
+  font-size:14px;line-height:1.55;color:var(--text);
+}
+
+/* ---------- Comeback banner ---------- */
+.comeback{
+  background:linear-gradient(135deg,#241a12,#1a1a1a);
+  border:1px solid #ff5a1f4d;
+  border-radius:16px;
+  padding:16px 18px;
+  margin-bottom:18px;
+  display:flex;gap:12px;align-items:flex-start;
+}
+.comeback .ico{font-size:20px;}
+.comeback .txt b{display:block;font-size:14px;margin-bottom:2px;}
+.comeback .txt span{font-size:12.5px;color:var(--text-dim);line-height:1.4;}
+
+/* ---------- Bottom nav ---------- */
+.tabbar{
+  position:fixed;
+  left:0;right:0;bottom:0;
+  max-width:520px;margin:0 auto;
+  background:rgba(15,15,15,.92);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--line-soft);
+  display:flex;
+  padding-bottom:var(--safe-bottom);
+  z-index:50;
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:11px 0 9px;
+  color:var(--text-faint);
+}
+.tab.active{color:var(--orange);}
+.tab svg{width:22px;height:22px;}
+.tab .tlabel{font-size:10px;font-weight:600;letter-spacing:.01em;}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed;
+  top:calc(var(--safe-top) + 12px);
+  left:50%;transform:translateX(-50%) translateY(-30px);
+  background:var(--orange);
+  color:#150900;
+  font-weight:700;font-size:13px;
+  padding:11px 20px;border-radius:100px;
+  z-index:100;
+  opacity:0;
+  transition:all .35s cubic-bezier(.4,0,.2,1);
+  white-space:nowrap;
+  box-shadow:0 8px 24px rgba(255,90,31,.35);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ---------- Onboarding ---------- */
+#onboarding{
+  position:fixed;inset:0;background:var(--bg);
+  z-index:200;display:flex;flex-direction:column;
+  padding:calc(var(--safe-top) + 30px) 24px calc(var(--safe-bottom) + 24px);
+  max-width:520px;margin:0 auto;
+}
+.ob-logo{font-family:var(--display);font-size:34px;text-align:center;margin-top:40px;letter-spacing:.03em;}
+.ob-logo span{color:var(--orange);}
+.ob-tag{text-align:center;color:var(--text-dim);font-size:13px;margin-top:8px;margin-bottom:40px;}
+.ob-body{flex:1;}
+
+/* ---------- Mini chart ---------- */
+.chart-wrap{margin-top:14px;background:var(--card);border:1px solid var(--line-soft);border-radius:16px;padding:16px;}
+.chart-wrap svg{width:100%;display:block;}
+
+/* ---------- Settings / export ---------- */
+.set-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 16px;background:var(--card);border:1px solid var(--line-soft);
+  border-radius:12px;margin-bottom:9px;
+}
+.set-row .l{font-size:13.5px;}
+.set-row .r{font-size:12px;color:var(--orange);font-weight:600;}
+
+::-webkit-scrollbar{display:none;}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ===================== ONBOARDING ===================== -->
+  <div id="onboarding">
+    <div class="ob-logo">MODO <span>MARCUS</span></div>
+    <div class="ob-tag">Disciplina. Constancia. Transformación.</div>
+    <div class="ob-body">
+      <div class="form-card" style="margin-top:0;">
+        <div class="field">
+          <label>Tu nombre</label>
+          <input type="text" id="ob-name" placeholder="Marcus" value="Marcus" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Peso actual (kg)</label>
+            <input type="number" id="ob-weight" placeholder="78" step="0.1" />
+          </div>
+          <div class="field">
+            <label>Peso objetivo (kg)</label>
+            <input type="number" id="ob-goal" placeholder="74" step="0.1" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Cintura actual (cm) — opcional</label>
+          <input type="number" id="ob-waist" placeholder="84" step="0.5" />
+        </div>
+      </div>
+    </div>
+    <button class="btn-primary" id="ob-start">Empezar Modo Marcus</button>
+  </div>
+
+  <!-- ===================== HOME ===================== -->
+  <div class="screen active" id="screen-home">
+    <div class="topbar">
+      <div>
+        <div class="greet" id="home-greet">Buenas, Marcus</div>
+        <div class="brand">MODO <span>MARCUS</span></div>
+      </div>
+      <button id="btn-settings" aria-label="Ajustes">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8a8a86" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+
+    <div id="comeback-slot"></div>
+
+    <div class="hero">
+      <div class="ring-wrap">
+        <svg width="118" height="118" viewBox="0 0 118 118">
+          <circle class="ring-bg" cx="59" cy="59" r="50"></circle>
+          <circle class="ring-fg" id="ring-fg" cx="59" cy="59" r="50" stroke-dasharray="314" stroke-dashoffset="314"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-pct" id="ring-pct">0%</div>
+          <div class="ring-label">progreso</div>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-row"><span class="k">Peso actual</span><span class="v" id="home-weight">—</span></div>
+        <div class="hero-row"><span class="k">Objetivo</span><span class="v goal" id="home-goal">—</span></div>
+        <div class="streak-pill"><span class="fire">🔥</span><span class="n" id="home-streak">0</span><span class="lbl">días</span></div>
+      </div>
+    </div>
+
+    <div class="quote-card"><div class="quote-text" id="daily-quote">Cada día cuenta.</div></div>
+
+    <div class="xp-card">
+      <div class="xp-top">
+        <span class="xp-level" id="xp-level-label">NIVEL 1</span>
+        <span class="xp-num" id="xp-num-label">0 / 100 XP</span>
+      </div>
+      <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%;"></div></div>
+    </div>
+
+    <div class="marcus-prompt">¿Qué versión de<br>Marcus querés ser hoy?</div>
+    <div class="marcus-grid" id="marcus-grid">
+      <button class="marcus-btn" data-mode="titan"><span class="icon">⚡</span><span class="label">El que construye Titán</span></button>
+      <button class="marcus-btn" data-mode="fisico"><span class="icon">💪</span><span class="label">El que mejora su físico</span></button>
+      <button class="marcus-btn" data-mode="futbol"><span class="icon">⚽</span><span class="label">El que juega al fútbol</span></button>
+      <button class="marcus-btn" data-mode="objetivos"><span class="icon">🎯</span><span class="label">El que cumple sus objetivos</span></button>
+    </div>
+
+    <div class="sec-head"><span class="sec-title">Hábitos de hoy</span><span class="sec-sub" id="habits-done-count">0/8</span></div>
+    <div class="habit-list" id="habit-list"></div>
+  </div>
+
+  <!-- ===================== HABITS / PROGRESS (logros) ===================== -->
+  <div class="screen" id="screen-habits">
+    <div class="topbar"><div><div class="greet">Tu evolución</div><div class="brand">PROGRESO</div></div></div>
+
+    <div class="stat-grid">
+      <div class="stat-card accent"><div class="num" id="st-level">1</div><div class="lbl">Nivel actual</div></div>
+      <div class="stat-card"><div class="num" id="st-streak">0</div><div class="lbl">Racha actual</div></div>
+      <div class="stat-card"><div class="num" id="st-bestStreak">0</div><div class="lbl">Mejor racha</div></div>
+      <div class="stat-card"><div class="num" id="st-totalDays">0</div><div class="lbl">Días activos</div></div>
+    </div>
+
+    <div class="xp-card">
+      <div class="xp-top"><span class="xp-level" id="xp-level-label2">NIVEL 1</span><span class="xp-num" id="xp-num-label2">0 / 100 XP</span></div>
+      <div class="xp-track"><div class="xp-fill" id="xp-fill2" style="width:0%;"></div></div>
+    </div>
+
+    <div class="sec-head"><span class="sec-title">Logros</span><span class="sec-sub" id="ach-count">0/8</span></div>
+    <div class="ach-grid" id="ach-grid"></div>
+  </div>
+
+  <!-- ===================== FISICO ===================== -->
+  <div class="screen" id="screen-fisico">
+    <div class="topbar"><div><div class="greet">Composición corporal</div><div class="brand">FÍSICO</div></div></div>
+
+    <div class="stat-grid">
+      <div class="stat-card accent"><div class="num" id="f-current">—</div><div class="lbl">Peso actual (kg)</div></div>
+      <div class="stat-card"><div class="num" id="f-delta">—</div><div class="lbl">Variación total</div></div>
+    </div>
+
+    <div class="chart-wrap"><div class="sec-sub" style="margin-bottom:8px;">Peso · últimas semanas</div><svg id="weight-chart" viewBox="0 0 300 120" preserveAspectRatio="none"></svg></div>
+    <div class="chart-wrap"><div class="sec-sub" style="margin-bottom:8px;">Cintura (cm) · últimas semanas</div><svg id="waist-chart" viewBox="0 0 300 120" preserveAspectRatio="none"></svg></div>
+
+    <div class="form-card">
+      <div class="field-row">
+        <div class="field"><label>Peso (kg)</label><input type="number" id="in-weight" step="0.1" placeholder="76.5"/></div>
+        <div class="field"><label>Cintura (cm)</label><input type="number" id="in-waist" step="0.5" placeholder="82"/></div>
+      </div>
+      <div class="field">
+        <label>Foto de progreso (opcional)</label>
+        <input type="file" id="in-photo" accept="image/*" style="padding:8px;font-size:13px;"/>
+      </div>
+      <button class="btn-primary" id="btn-add-physical">Registrar medición</button>
+    </div>
+
+    <div class="sec-head"><span class="sec-title">Fotos de progreso</span></div>
+    <div class="photo-grid" id="photo-grid"></div>
+
+    <div class="sec-head"><span class="sec-title">Historial</span></div>
+    <div class="form-card" id="physical-log" style="margin-top:0;"></div>
+  </div>
+
+  <!-- ===================== ENTRENAMIENTO ===================== -->
+  <div class="screen" id="screen-entreno">
+    <div class="topbar"><div><div class="greet">Constancia en acción</div><div class="brand">ENTRENAMIENTO</div></div></div>
+
+    <div class="stat-grid">
+      <div class="stat-card accent"><div class="num" id="e-week-count">0</div><div class="lbl">Sesiones esta semana</div></div>
+      <div class="stat-card"><div class="num" id="e-total">0</div><div class="lbl">Entrenamientos totales</div></div>
+      <div class="stat-card"><div class="num" id="e-week-min">0</div><div class="lbl">Minutos esta semana</div></div>
+      <div class="stat-card"><div class="num" id="e-steps">0</div><div class="lbl">Pasos acumulados</div></div>
+    </div>
+
+    <div class="form-card">
+      <div class="field">
+        <label>Tipo de entrenamiento</label>
+        <select id="in-train-type">
+          <option value="Gimnasio - Fuerza">Gimnasio · Fuerza</option>
+          <option value="Gimnasio - Hipertrofia">Gimnasio · Hipertrofia</option>
+          <option value="Cardio">Cardio</option>
+          <option value="Fútbol">Fútbol</option>
+          <option value="Funcional / HIIT">Funcional / HIIT</option>
+          <option value="Otro">Otro</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Duración (min)</label><input type="number" id="in-train-min" placeholder="60"/></div>
+        <div class="field"><label>Pasos del día</label><input type="number" id="in-train-steps" placeholder="8000"/></div>
+      </div>
+      <button class="btn-primary" id="btn-add-training">Registrar entrenamiento</button>
+    </div>
+
+    <div class="sec-head"><span class="sec-title">Historial</span></div>
+    <div class="form-card" id="training-log" style="margin-top:0;"></div>
+  </div>
+
+  <!-- ===================== OBJETIVO / MOTIVACION ===================== -->
+  <div class="screen" id="screen-objetivo">
+    <div class="topbar"><div><div class="greet">Tu por qué</div><div class="brand">MI OBJETIVO</div></div></div>
+
+    <div class="goal-photo-wrap" id="goal-photo-wrap">
+      <div class="placeholder" id="goal-photo-placeholder">Subí tu foto objetivo<br>para verla cada día</div>
+      <img id="goal-photo-img" style="display:none;"/>
+    </div>
+    <input type="file" id="in-goal-photo" accept="image/*" style="margin-top:10px;width:100%;font-size:12px;color:#8a8a86;"/>
+
+    <div class="sec-head"><span class="sec-title">Mis metas</span></div>
+    <div class="goal-list">
+      <div class="goal-item"><span class="dot"></span><span class="t">Bajar de ~78 kg a 72–75 kg manteniendo masa muscular</span></div>
+      <div class="goal-item"><span class="dot"></span><span class="t">Entrenar con constancia, sin excusas, sin negociar con el día malo</span></div>
+      <div class="goal-item"><span class="dot"></span><span class="t">Construir hábitos sostenibles, no soluciones de un mes</span></div>
+      <div class="goal-item"><span class="dot"></span><span class="t">Mejorar salud, energía y rendimiento en la cancha</span></div>
+    </div>
+
+    <div class="sec-head"><span class="sec-title">Frases para los días difíciles</span></div>
+    <div class="affirm-card">No necesito motivación. Necesito constancia.</div>
+    <div class="affirm-card">Cada día cuenta.</div>
+    <div class="affirm-card">El Marcus del futuro depende de las decisiones de hoy.</div>
+    <div class="affirm-card">Un mal día no arruina el progreso. Volvé hoy, no el lunes.</div>
+    <div class="affirm-card">Lo importante no es no caer. Es no quedarse en el piso.</div>
+  </div>
+
+  <!-- ===================== SETTINGS ===================== -->
+  <div class="screen" id="screen-settings">
+    <div class="topbar"><div><div class="greet">Configuración</div><div class="brand">AJUSTES</div></div></div>
+
+    <div class="form-card">
+      <div class="field"><label>Nombre</label><input type="text" id="set-name"/></div>
+      <div class="field-row">
+        <div class="field"><label>Peso objetivo (kg)</label><input type="number" id="set-goal" step="0.1"/></div>
+        <div class="field"><label>TMB</label><input type="number" id="set-tmb" step="1"/></div>
+      </div>
+      <button class="btn-primary" id="btn-save-settings">Guardar cambios</button>
+    </div>
+
+    <div class="sec-head"><span class="sec-title">Datos</span></div>
+    <div class="set-row" id="row-export"><span class="l">Exportar todos los datos (.json)</span><span class="r">Exportar →</span></div>
+    <div class="set-row" id="row-notif"><span class="l">Notificaciones diarias</span><span class="r" id="notif-status">Activar</span></div>
+    <div class="set-row" id="row-reset" style="border-color:#ff4d4d40;"><span class="l" style="color:#ff8a8a;">Reiniciar todos los datos</span><span class="r" style="color:#ff8a8a;">Reiniciar</span></div>
+
+    <div style="text-align:center;color:var(--text-faint);font-size:11px;margin-top:30px;">Modo Marcus · v1.0 · funciona offline</div>
+  </div>
+
+</div>
+
+<!-- ===================== TAB BAR ===================== -->
+<div class="tabbar" id="tabbar">
+  <button class="tab active" data-screen="home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+    <span class="tlabel">Hoy</span>
+  </button>
+  <button class="tab" data-screen="habits">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7 7 .5-5.5 4.5L18 21l-6-4-6 4 1.5-7L2 9.5 9 9z"/></svg>
+    <span class="tlabel">Progreso</span>
+  </button>
+  <button class="tab" data-screen="fisico">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h2l2-7 4 14 3-9 2 5h5"/></svg>
+    <span class="tlabel">Físico</span>
+  </button>
+  <button class="tab" data-screen="entreno">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5l11 11M4 4l3 3M17 17l3 3M2.5 8.5l2-2a1.5 1.5 0 0 1 2.1 0l1 1a1.5 1.5 0 0 1 0 2.1l-2 2zM15.4 15.4l2-2a1.5 1.5 0 0 1 2.1 0l1 1a1.5 1.5 0 0 1 0 2.1l-2 2"/></svg>
+    <span class="tlabel">Entreno</span>
+  </button>
+  <button class="tab" data-screen="objetivo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.5" fill="currentColor"/></svg>
+    <span class="tlabel">Objetivo</span>
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
